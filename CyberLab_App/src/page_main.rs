@@ -15,7 +15,7 @@ impl BodyPage {
 
 impl shared::Page for BodyPage {
     fn update(&mut self, message: shared::Message) -> shared::Navigation {
-        if let shared::Message::PageB(msg) = message {
+        if let shared::Message::PageLoad(msg) = message {
             match msg {
                 shared::PageLoadMessage::BackButtonPressed => return shared::Navigation::Back,
                 shared::PageLoadMessage::NextButtonPressed => return shared::Navigation::Back,
@@ -39,8 +39,8 @@ impl shared::Page for BodyPage {
         column![
             text(var),
             row![
-                button("Back").on_press(shared::Message::PageB(Mb::BackButtonPressed)),
-                button("Next").on_press(shared::Message::PageB(Mb::NextButtonPressed)),
+                button("Back").on_press(shared::Message::PageLoad(Mb::BackButtonPressed)),
+                button("Next").on_press(shared::Message::PageLoad(Mb::NextButtonPressed)),
             ],
         ]
         .into()
