@@ -1,3 +1,5 @@
+use std::vec;
+
 use crate::{page_home, shared};
 use iced::alignment::Horizontal;
 use iced::widget::{Column, Image, button, column, row, space, text};
@@ -39,22 +41,12 @@ impl shared::Page for PageMap {
     }
 
     fn view(&self) -> iced::Element<'_, shared::Message> {
-        let mut page = Column::new();
+        // let mut page = Column::new();
         // let sampleArr: [&str; 5] = ["Widget 1", "Widget2", "Widget3", "Widget4", "Widget5"];
 
-        /*
-        let mut countVar = 0;
-        let page = loop {
-            match page {
-                Column. => page.push(button("Test")),
-            };
-
-            if countVar == 4 {
-                break page;
-            }
-            countVar = countVar + 1;
-        };
-        */
+        // github.com/iced-rs/iced/discussions/2022
+        let children = vec![button("Test").into(), button("Test2").into()];
+        let page = Column::with_children(children.into_iter());
 
         let body = row![
             column![
