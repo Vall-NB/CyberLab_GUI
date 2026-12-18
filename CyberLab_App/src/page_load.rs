@@ -1,3 +1,4 @@
+use crate::page_map;
 use crate::shared;
 use iced::widget::{button, column, row, text};
 
@@ -18,12 +19,10 @@ impl shared::Page for BodyPage {
         if let shared::Message::PageLoad(msg) = message {
             match msg {
                 shared::PageLoadMessage::BackButtonPressed => return shared::Navigation::Back,
-                shared::PageLoadMessage::NextButtonPressed => return shared::Navigation::Back,
-                /*
+
                 shared::PageLoadMessage::NextButtonPressed => {
-                    return shared::Navigation::GoTo(Box::new(BodyPage::new(self.id + 1)));
+                    return shared::Navigation::GoTo(Box::new(page_map::PageMap::new(self.id + 1)));
                 }
-                */
             }
         }
         shared::Navigation::None

@@ -1,4 +1,4 @@
-use crate::page_main;
+use crate::page_load;
 use crate::shared;
 use iced::Length;
 use iced::alignment::Horizontal;
@@ -20,7 +20,7 @@ impl shared::Page for HomePage {
         if let shared::Message::PageHome(msg) = message {
             match msg {
                 shared::PageHomeMessage::ButtonPressed => {
-                    return shared::Navigation::GoTo(Box::new(page_main::BodyPage::new(1)));
+                    return shared::Navigation::GoTo(Box::new(page_load::BodyPage::new(1)));
                 }
             }
         }

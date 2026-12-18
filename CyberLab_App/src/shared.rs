@@ -27,7 +27,7 @@ pub enum PageLoadMessage {
 // Messages concerning the topology page of the application
 #[derive(Debug, Clone)]
 pub enum PageMapMessage {
-    MapMove,
+    MapMove(u32),
     ChangeMap,
 }
 

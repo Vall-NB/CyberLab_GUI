@@ -29,13 +29,16 @@ impl shared::Page for ListPage {
 
     // UI design states
     fn view(&self) -> iced::Element<'_, shared::Message> {
-        column![
-            space().height(Length::FillPortion(5)),
-            // Logo
-            text("Work In Process")
-                .width(Length::Fill)
-                .height(Length::Fixed(100.))
-                .align_x(Horizontal::Center),
+        row![
+            column![b],
+            column![
+                space().height(Length::FillPortion(5)),
+                // Logo
+                text("Work In Process")
+                    .width(Length::Fill)
+                    .height(Length::Fixed(100.))
+                    .align_x(Horizontal::Center),
+            ]
         ]
         .into()
     }
