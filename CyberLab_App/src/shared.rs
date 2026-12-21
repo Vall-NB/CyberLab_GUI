@@ -3,12 +3,18 @@ pub enum Message {
     PageHome(PageHomeMessage),
     PageLoad(PageLoadMessage),
     PageMap(PageMapMessage),
+    PageTerminal(PageTerminalMessage),
 }
 
 pub enum Navigation {
     GoTo(Box<dyn Page>),
     Back,
     None,
+    GoHome,
+    GoLoad,
+    GoMap,
+    GoList,
+    NavTerminals,
 }
 
 // Messages concerning the home page of the application
@@ -28,7 +34,15 @@ pub enum PageLoadMessage {
 #[derive(Debug, Clone)]
 pub enum PageMapMessage {
     MapMove(u32),
+    MoveList,
+    MoveMap,
     ChangeMap,
+}
+
+// Messages concerning the terminal page of the application
+#[derive(Debug, Clone)]
+pub enum PageTerminalMessage {
+    ButtonPRessed,
 }
 
 pub trait Page {

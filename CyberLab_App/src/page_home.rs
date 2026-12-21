@@ -19,9 +19,7 @@ impl shared::Page for HomePage {
     fn update(&mut self, message: shared::Message) -> shared::Navigation {
         if let shared::Message::PageHome(msg) = message {
             match msg {
-                shared::PageHomeMessage::ButtonPressed => {
-                    return shared::Navigation::GoTo(Box::new(page_load::BodyPage::new(1)));
-                }
+                shared::PageHomeMessage::ButtonPressed => return shared::Navigation::GoLoad,
             }
         }
         shared::Navigation::None

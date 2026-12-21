@@ -18,7 +18,9 @@ mod app;
 mod page_home;
 mod page_load;
 mod page_map;
+mod page_terminal;
 mod shared;
+mod topologyread;
 
 fn main() -> iced::Result {
     // Icon presence check

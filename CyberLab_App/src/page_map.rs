@@ -1,23 +1,23 @@
 use std::vec;
 
-use crate::{page_home, shared};
+use crate::{page_home, shared, topologyread};
 use iced::alignment::Horizontal;
-use iced::widget::{Column, Image, button, column, row, space, text};
+use iced::widget::{Button, Column, Image, button, column, row, space, text};
 use iced::widget::{keyed_column, mouse_area};
 use iced::{Element, Length, Point, Rectangle, Size};
 
 type MPage = shared::PageMapMessage;
 
 pub struct PageMap {
-    id: u32,
     map_url: String,
+    device_lists: Vec<String>,
 }
 
 impl PageMap {
-    pub fn new(id: u32) -> Self {
+    pub fn new() -> Self {
         PageMap {
-            id: id,
             map_url: "resources/PlaceHolder_Icon.png".to_owned(),
+            device_lists: topologyread::get_list(),
         }
     }
 }
@@ -26,11 +26,11 @@ impl shared::Page for PageMap {
     fn update(&mut self, message: shared::Message) -> shared::Navigation {
         if let shared::Message::PageMap(msg) = message {
             match msg {
-                shared::PageMapMessage::MapMove(0) => return shared::Navigation::Back,
-                shared::PageMapMessage::MapMove(1_u32..=u32::MAX) => {
-                    return shared::Navigation::Back;
+                shared::PageMapMessage::MapMove(0_u32..=u32::MAX) => {
+                    return shared::Navigation::NavTerminals;
                 }
-
+                shared::PageMapMessage::MoveMap => {}
+                shared::PageMapMessage::MoveList => {}
                 shared::PageMapMessage::ChangeMap => {
                     self.map_url = "resources/PlaceHolder_Demo_Logo.webp".to_owned();
                     // return shared::Navigation::GoTo(Box::new(PageMap::new(self.id + 1)));
@@ -41,23 +41,37 @@ impl shared::Page for PageMap {
     }
 
     fn view(&self) -> iced::Element<'_, shared::Message> {
-        // let mut page = Column::new();
-        // let sampleArr: [&str; 5] = ["Widget 1", "Widget2", "Widget3", "Widget4", "Widget5"];
-
         // github.com/iced-rs/iced/discussions/2022
-        let children = vec![button("Test").into(), button("Test2").into()];
+        // Converts list of button names to a series of buttons
+        // github.com/iced-rs/iced/discussions/2022
+        let children: Vec<_> = self
+            .device_lists
+            .iter()
+            .map(|x| {
+                Element::new(
+                    button(x.as_str()).on_press(shared::Message::PageMap((MPage::MapMove(0)))),
+                )
+            })
+            .collect();
+
+        // Adds to column
         let page = Column::with_children(children.into_iter());
 
         let body = row![
             column![
+                space().width(Length::FillPortion(1)),
                 button("To Map")
-                    .on_press(shared::Message::PageMap(MPage::MapMove(0)))
+                    .on_press(shared::Message::PageMap(MPage::MoveMap))
                     .height(30.),
                 button("To List")
-                    .on_press(shared::Message::PageMap(MPage::MapMove(1)))
+                    .on_press(shared::Message::PageMap(MPage::MoveList))
                     .height(30.),
+                space().height(Length::FillPortion(1)),
+                page,
+                space().height(Length::FillPortion(5)),
             ],
             column![
+                space().width(Length::FillPortion(2)),
                 space().height(Length::FillPortion(5)),
                 // Logo
                 text("This is the Map Page")
@@ -77,8 +91,9 @@ impl shared::Page for PageMap {
                 .on_press(shared::Message::PageMap(MPage::ChangeMap)),
                 space().height(Length::FillPortion(5)),
             ]
-        ];
+        ]
+        .into();
 
-        page.push(body).into()
+        body
     }
 }
