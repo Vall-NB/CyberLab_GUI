@@ -16,11 +16,12 @@ use image::ImageReader;
 
 mod app;
 mod page_home;
+mod page_list;
 mod page_load;
 mod page_map;
 mod page_terminal;
 mod shared;
-mod topologyread;
+mod topology_read;
 
 fn main() -> iced::Result {
     // Icon presence check

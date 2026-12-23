@@ -1,23 +1,26 @@
-use std::vec;
-
-use crate::{page_home, shared, topologyread};
+use crate::shared::PageMapMessage;
+use crate::{shared, topology_read};
 use iced::alignment::Horizontal;
-use iced::widget::{Button, Column, Image, button, column, row, space, text};
-use iced::widget::{keyed_column, mouse_area};
+use iced::widget::mouse_area;
+use iced::widget::{Column, Image, button, column, row, space, text};
 use iced::{Element, Length, Point, Rectangle, Size};
 
 type MPage = shared::PageMapMessage;
 
 pub struct PageMap {
     map_url: String,
-    device_lists: Vec<String>,
+    device_lists: Vec<(u32, String)>,
 }
 
 impl PageMap {
     pub fn new() -> Self {
         PageMap {
             map_url: "resources/PlaceHolder_Icon.png".to_owned(),
-            device_lists: topologyread::get_list(),
+            device_lists: vec![
+                (0, "Button A".to_owned()),
+                (1, "Button B".to_owned()),
+                (2, "Button C".to_owned()),
+            ],
         }
     }
 }
@@ -26,14 +29,17 @@ impl shared::Page for PageMap {
     fn update(&mut self, message: shared::Message) -> shared::Navigation {
         if let shared::Message::PageMap(msg) = message {
             match msg {
-                shared::PageMapMessage::MapMove(0_u32..=u32::MAX) => {
-                    return shared::Navigation::NavTerminals;
+                shared::PageMapMessage::MapMove(dest_id) => {
+                    return shared::Navigation::NavTerminals(dest_id);
                 }
                 shared::PageMapMessage::MoveMap => {}
-                shared::PageMapMessage::MoveList => {}
+                shared::PageMapMessage::MoveList => return shared::Navigation::GoList,
                 shared::PageMapMessage::ChangeMap => {
                     self.map_url = "resources/PlaceHolder_Demo_Logo.webp".to_owned();
                     // return shared::Navigation::GoTo(Box::new(PageMap::new(self.id + 1)));
+                }
+                shared::PageMapMessage::UpdateList(vect) => {
+                    self.device_lists = vect;
                 }
             }
         }
@@ -49,7 +55,7 @@ impl shared::Page for PageMap {
             .iter()
             .map(|x| {
                 Element::new(
-                    button(x.as_str()).on_press(shared::Message::PageMap((MPage::MapMove(0)))),
+                    button(x.1.as_str()).on_press(shared::Message::PageMap(MPage::MapMove(x.0))),
                 )
             })
             .collect();

@@ -1,6 +1,5 @@
-use crate::page_map;
 use crate::shared;
-use iced::widget::{button, column, row, text};
+use iced::widget::{button, column, row};
 
 type Mb = shared::PageLoadMessage;
 

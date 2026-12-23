@@ -1,8 +1,11 @@
 use crate::page_home;
+use crate::page_list;
 use crate::page_load;
 use crate::page_map;
 use crate::page_terminal;
+use crate::page_terminal::TerminalPage;
 use crate::shared;
+use crate::topology_read::Topology;
 use std::vec;
 
 use iced::Task;
@@ -14,6 +17,7 @@ enum CurrentDisplay {
     Load,
     Map,
     Terminal,
+    List,
 }
 
 pub struct CyberLabApp {
@@ -23,23 +27,32 @@ pub struct CyberLabApp {
     // Set of static pages
     home_page: Box<dyn shared::Page>,
     load_page: Box<dyn shared::Page>,
-    // list_page: Box<dyn shared::Page>,
+    list_page: Box<dyn shared::Page>,
     map_page: Box<dyn shared::Page>,
 
     // toggles which page should be diplayed currently
     current_page: CurrentDisplay,
+    terminal_page: Box<dyn shared::Page>,
+
+    // Topology List
+    topology_manager: Topology,
+    // topology_setup: bool,
 }
 
 impl CyberLabApp {
     pub fn new() -> (Self, Task<shared::Message>) {
+        let mut a = Topology::new();
         (
             Self {
                 pages: vec![],
                 home_page: Box::new(page_home::HomePage::new()),
                 load_page: Box::new(page_load::LoadPage::new()),
-                // list_page: Box::new(page_home::ListPage::new()),
+                list_page: Box::new(page_list::ListPage::new()),
                 map_page: Box::new(page_map::PageMap::new()),
                 current_page: CurrentDisplay::Home,
+                terminal_page: a.claim_page(None, 0),
+                topology_manager: a,
+                // topology_setup: false,
             },
             Task::none(),
         )
@@ -51,29 +64,36 @@ impl CyberLabApp {
             CurrentDisplay::Home => navigation = self.home_page.update(message),
             CurrentDisplay::Load => navigation = self.load_page.update(message),
             CurrentDisplay::Map => navigation = self.map_page.update(message),
-            CurrentDisplay::Terminal => navigation = self.pages[0].update(message),
+            CurrentDisplay::Terminal => navigation = self.terminal_page.update(message),
+            CurrentDisplay::List => navigation = self.list_page.update(message),
         }
 
         match navigation {
-            shared::Navigation::NavTerminals => {
-                if self.pages.len() == 0 {
-                    self.pages
-                        .push(Box::new(page_terminal::TerminalPage::new(0)));
-                }
+            shared::Navigation::NavTerminals(terminal_id) => {
+                // Transfer ownership using dummy page to return old page
+                let page =
+                    std::mem::replace(&mut self.terminal_page, Box::new(TerminalPage::new(99999)));
 
+                self.terminal_page = self.topology_manager.claim_page(Some(page), terminal_id);
                 self.current_page = CurrentDisplay::Terminal;
             }
 
-            shared::Navigation::GoTo(p) => self.pages.push(p),
-            shared::Navigation::Back => {
-                if self.pages.len() > 1 {
-                    self.pages.pop();
-                }
-            }
             shared::Navigation::GoHome => self.current_page = CurrentDisplay::Home,
             shared::Navigation::GoLoad => self.current_page = CurrentDisplay::Load,
-            shared::Navigation::GoMap => self.current_page = CurrentDisplay::Map,
-            shared::Navigation::GoList => {}
+            shared::Navigation::GoMap => {
+                // Sets up topology read on the first display of the
+                /*
+                if !self.topology_setup {
+                    self.topology_manager = TopologyState::TopologyManager(Topology::new());
+                    self.topology_setup = true;
+                }
+                */
+                self.map_page.update(shared::Message::PageMap(
+                    shared::PageMapMessage::UpdateList(self.topology_manager.get_list()),
+                ));
+                self.current_page = CurrentDisplay::Map
+            }
+            shared::Navigation::GoList => self.current_page = CurrentDisplay::List,
             shared::Navigation::None => {}
         }
     }
@@ -83,7 +103,8 @@ impl CyberLabApp {
             CurrentDisplay::Home => return self.home_page.view(),
             CurrentDisplay::Load => return self.load_page.view(),
             CurrentDisplay::Map => return self.map_page.view(),
-            CurrentDisplay::Terminal => return self.pages[0].view(),
+            CurrentDisplay::Terminal => return self.terminal_page.view(),
+            CurrentDisplay::List => return self.list_page.view(),
         }
     }
 }
