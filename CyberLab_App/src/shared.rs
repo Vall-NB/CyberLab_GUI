@@ -20,6 +20,7 @@ pub enum Navigation {
 #[derive(Debug, Clone)]
 pub enum PageHomeMessage {
     ButtonPressed,
+    SelectArchetype,
 }
 
 // Messages concerning the loading page of the application
@@ -37,6 +38,7 @@ pub enum PageMapMessage {
     MoveMap,
     ChangeMap,
     UpdateList(Vec<(u32, String)>),
+    UpdateRecent(Vec<(u32, String)>),
 }
 
 // Messages concerning the terminal page of the application

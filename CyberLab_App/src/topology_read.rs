@@ -1,4 +1,4 @@
-use std::{collections::VecDeque, fs, panic, process::id};
+use std::{collections::VecDeque, fs, panic};
 
 use crate::{page_terminal, shared};
 
@@ -81,7 +81,7 @@ impl Topology {
                         );
 
                         match return_page {
-                            DevicePage::Page(overwritten_page) => {
+                            DevicePage::Page(_overwritten_page) => {
                                 // The page switching has resulted in a loose page, should never happen
                                 panic!("Page management logic has failed!");
                             }
@@ -141,8 +141,22 @@ impl Topology {
 
             // Else removes LRU entry
             self.recent_lists.pop_back();
-            self.recent_lists.push_front(new_id);
         }
+
+        let mut updated_vec: VecDeque<u32> = VecDeque::new();
+        loop {
+            match self.recent_lists.pop_back() {
+                Some(id) => {
+                    if id != new_id {
+                        updated_vec.push_front(id);
+                    }
+                }
+                None => break,
+            }
+        }
+
+        updated_vec.push_front(new_id);
+        self.recent_lists = updated_vec;
     }
 }
 

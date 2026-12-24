@@ -1,8 +1,7 @@
-use crate::shared::PageMapMessage;
-use crate::{shared, topology_read};
+use crate::shared;
 use iced::alignment::Horizontal;
 use iced::widget::mouse_area;
-use iced::widget::{Column, Image, button, column, row, space, text};
+use iced::widget::{Column, Image, button, column, row, rule, space, text};
 use iced::{Element, Length, Point, Rectangle, Size};
 
 type MPage = shared::PageMapMessage;
@@ -10,13 +9,21 @@ type MPage = shared::PageMapMessage;
 pub struct PageMap {
     map_url: String,
     device_lists: Vec<(u32, String)>,
+    device_recent: Vec<(u32, String)>,
 }
 
 impl PageMap {
     pub fn new() -> Self {
         PageMap {
             map_url: "resources/PlaceHolder_Icon.png".to_owned(),
+            // Placeholder Buttons
             device_lists: vec![
+                (0, "Button A".to_owned()),
+                (1, "Button B".to_owned()),
+                (2, "Button C".to_owned()),
+            ],
+
+            device_recent: vec![
                 (0, "Button A".to_owned()),
                 (1, "Button B".to_owned()),
                 (2, "Button C".to_owned()),
@@ -34,12 +41,17 @@ impl shared::Page for PageMap {
                 }
                 shared::PageMapMessage::MoveMap => {}
                 shared::PageMapMessage::MoveList => return shared::Navigation::GoList,
+                // To be completed
                 shared::PageMapMessage::ChangeMap => {
                     self.map_url = "resources/PlaceHolder_Demo_Logo.webp".to_owned();
                     // return shared::Navigation::GoTo(Box::new(PageMap::new(self.id + 1)));
                 }
                 shared::PageMapMessage::UpdateList(vect) => {
                     self.device_lists = vect;
+                }
+
+                shared::PageMapMessage::UpdateRecent(vect) => {
+                    self.device_recent = vect;
                 }
             }
         }
@@ -51,17 +63,32 @@ impl shared::Page for PageMap {
         // Converts list of button names to a series of buttons
         // github.com/iced-rs/iced/discussions/2022
         let children: Vec<_> = self
+            .device_recent
+            .iter()
+            .map(|x| {
+                Element::new(
+                    button(x.1.as_str())
+                        .width(Length::Fill)
+                        .on_press(shared::Message::PageMap(MPage::MapMove(x.0))),
+                )
+            })
+            .collect();
+
+        let total_lists: Vec<_> = self
             .device_lists
             .iter()
             .map(|x| {
                 Element::new(
-                    button(x.1.as_str()).on_press(shared::Message::PageMap(MPage::MapMove(x.0))),
+                    button(x.1.as_str())
+                        .width(Length::Fill)
+                        .on_press(shared::Message::PageMap(MPage::MapMove(x.0))),
                 )
             })
             .collect();
 
         // Adds to column
-        let page = Column::with_children(children.into_iter());
+        let recent_list = Column::with_children(children.into_iter());
+        let full_list: Column<'_, shared::Message> = Column::with_children(total_lists.into_iter());
 
         let body = row![
             column![
@@ -73,17 +100,21 @@ impl shared::Page for PageMap {
                     .on_press(shared::Message::PageMap(MPage::MoveList))
                     .height(30.),
                 space().height(Length::FillPortion(1)),
-                page,
+                rule::horizontal(2),
+                recent_list,
                 space().height(Length::FillPortion(5)),
             ],
+            rule::vertical(2),
             column![
                 space().width(Length::FillPortion(2)),
                 space().height(Length::FillPortion(5)),
                 // Logo
+                rule::horizontal(2),
                 text("This is the Map Page")
                     .width(Length::Fill)
                     .height(Length::Fixed(100.))
                     .align_x(Horizontal::Center),
+                full_list,
                 mouse_area(
                     Image::new(&self.map_url)
                         .crop(

@@ -67,9 +67,8 @@ impl shared::Page for ListPage {
                     .align_x(Horizontal::Center),
                 space().height(Length::FillPortion(5)),
             ]
-        ]
-        .into();
+        ];
 
-        body
+        body.into()
     }
 }

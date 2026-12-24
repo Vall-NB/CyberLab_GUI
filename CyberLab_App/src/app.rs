@@ -2,11 +2,9 @@ use crate::page_home;
 use crate::page_list;
 use crate::page_load;
 use crate::page_map;
-use crate::page_terminal;
 use crate::page_terminal::TerminalPage;
 use crate::shared;
 use crate::topology_read::Topology;
-use std::vec;
 
 use iced::Task;
 
@@ -21,18 +19,15 @@ enum CurrentDisplay {
 }
 
 pub struct CyberLabApp {
-    // Vector of pages to retain states
-    pages: Vec<Box<dyn shared::Page>>,
-
     // Set of static pages
     home_page: Box<dyn shared::Page>,
     load_page: Box<dyn shared::Page>,
     list_page: Box<dyn shared::Page>,
     map_page: Box<dyn shared::Page>,
+    terminal_page: Box<dyn shared::Page>,
 
     // toggles which page should be diplayed currently
     current_page: CurrentDisplay,
-    terminal_page: Box<dyn shared::Page>,
 
     // Topology List
     topology_manager: Topology,
@@ -44,7 +39,6 @@ impl CyberLabApp {
         let mut a = Topology::new();
         (
             Self {
-                pages: vec![],
                 home_page: Box::new(page_home::HomePage::new()),
                 load_page: Box::new(page_load::LoadPage::new()),
                 list_page: Box::new(page_list::ListPage::new()),
@@ -91,6 +85,11 @@ impl CyberLabApp {
                 self.map_page.update(shared::Message::PageMap(
                     shared::PageMapMessage::UpdateList(self.topology_manager.get_list()),
                 ));
+
+                self.map_page.update(shared::Message::PageMap(
+                    shared::PageMapMessage::UpdateRecent(self.topology_manager.get_recent()),
+                ));
+
                 self.current_page = CurrentDisplay::Map
             }
             shared::Navigation::GoList => self.current_page = CurrentDisplay::List,
@@ -99,6 +98,7 @@ impl CyberLabApp {
     }
 
     pub fn view(&self) -> iced::Element<'_, shared::Message> {
+        // Loads view from a sub page
         match self.current_page {
             CurrentDisplay::Home => return self.home_page.view(),
             CurrentDisplay::Load => return self.load_page.view(),
