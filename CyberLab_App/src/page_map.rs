@@ -90,43 +90,54 @@ impl shared::Page for PageMap {
         let recent_list = Column::with_children(children.into_iter());
         let full_list: Column<'_, shared::Message> = Column::with_children(total_lists.into_iter());
 
-        let body = row![
-            column![
-                space().width(Length::FillPortion(1)),
-                button("To Map")
-                    .on_press(shared::Message::PageMap(MPage::MoveMap))
-                    .height(30.),
-                button("To List")
-                    .on_press(shared::Message::PageMap(MPage::MoveList))
-                    .height(30.),
-                space().height(Length::FillPortion(1)),
-                rule::horizontal(2),
-                recent_list,
-                space().height(Length::FillPortion(5)),
+        let body = column![
+            row![
+                column![
+                    space().width(Length::FillPortion(1)),
+                    button("To Map")
+                        .on_press(shared::Message::PageMap(MPage::MoveMap))
+                        .height(30.),
+                    button("To List")
+                        .on_press(shared::Message::PageMap(MPage::MoveList))
+                        .height(30.),
+                    space().height(Length::FillPortion(1)),
+                ],
+                rule::vertical(2),
+                column![
+                    space().width(Length::FillPortion(2)),
+                    space().height(Length::FillPortion(5)),
+                    // Logo
+                    text("This is the Map Page")
+                        .width(Length::Fill)
+                        .height(Length::Fixed(100.))
+                        .align_x(Horizontal::Center),
+                    rule::horizontal(2),
+                ]
             ],
-            rule::vertical(2),
-            column![
-                space().width(Length::FillPortion(2)),
-                space().height(Length::FillPortion(5)),
-                // Logo
-                rule::horizontal(2),
-                text("This is the Map Page")
-                    .width(Length::Fill)
-                    .height(Length::Fixed(100.))
-                    .align_x(Horizontal::Center),
-                full_list,
-                mouse_area(
-                    Image::new(&self.map_url)
-                        .crop(
-                            Rectangle::new(Point::new(20., 20.), Size::new(20., 20.))
-                                .snap()
-                                .unwrap()
-                        )
-                        .width(100)
-                        .height(100)
-                )
-                .on_press(shared::Message::PageMap(MPage::ChangeMap)),
-                space().height(Length::FillPortion(5)),
+            rule::horizontal(2),
+            row![
+                column![
+                    space().width(Length::FillPortion(1)),
+                    recent_list,
+                    space().height(Length::FillPortion(5)),
+                ],
+                rule::vertical(2),
+                column![
+                    space().width(Length::FillPortion(2)),
+                    full_list,
+                    mouse_area(
+                        Image::new(&self.map_url)
+                            .crop(
+                                Rectangle::new(Point::new(20., 20.), Size::new(20., 20.))
+                                    .snap()
+                                    .unwrap()
+                            )
+                            .width(100)
+                            .height(100)
+                    )
+                    .on_press(shared::Message::PageMap(MPage::ChangeMap)),
+                    space().height(Length::FillPortion(5)),
+                ],
             ]
         ]
         .into();

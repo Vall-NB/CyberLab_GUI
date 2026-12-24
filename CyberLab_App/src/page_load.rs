@@ -1,5 +1,5 @@
 use crate::shared;
-use iced::widget::{button, column, row};
+use iced::widget::{button, column, row, text};
 
 type Mb = shared::PageLoadMessage;
 
@@ -26,15 +26,8 @@ impl shared::Page for LoadPage {
     }
 
     fn view(&self) -> iced::Element<'_, shared::Message> {
-        /*
-        let mut var = self.id;
-
-        if self.id % 2 == 0 {
-            var = self.id * 2;
-        }
-        */
         column![
-            // text(var),
+            text("WIP Loading Page"),
             row![
                 button("Back").on_press(shared::Message::PageLoad(Mb::BackButtonPressed)),
                 button("Next").on_press(shared::Message::PageLoad(Mb::NextButtonPressed)),

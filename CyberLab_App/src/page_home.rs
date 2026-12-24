@@ -74,7 +74,11 @@ impl shared::Page for HomePage {
             ],
             space().height(Length::FillPortion(1)),
             // Button to move on to next page
-            proceed_button,
+            row![
+                space().width(Length::FillPortion(1)),
+                proceed_button,
+                space().width(Length::FillPortion(1))
+            ],
             space().height(Length::FillPortion(10)),
         ]
         .into()
