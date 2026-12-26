@@ -1,10 +1,10 @@
-use crate::page_home;
-use crate::page_list;
-use crate::page_load;
-use crate::page_map;
-use crate::page_terminal::TerminalPage;
-use crate::shared;
-use crate::topology_read::Topology;
+use crate::helpers::shared;
+use crate::helpers::topology_read::Topology;
+use crate::pages::page_home;
+use crate::pages::page_list;
+use crate::pages::page_load;
+use crate::pages::page_map;
+use crate::pages::page_terminal::TerminalPage;
 
 use iced::Task;
 
@@ -69,6 +69,11 @@ impl CyberLabApp {
                     std::mem::replace(&mut self.terminal_page, Box::new(TerminalPage::new(99999)));
 
                 self.terminal_page = self.topology_manager.claim_page(Some(page), terminal_id);
+
+                self.terminal_page.update(shared::Message::PageTerminal(
+                    shared::PageTerminalMessage::UpdateRecent(self.topology_manager.get_recent()),
+                ));
+
                 self.current_page = CurrentDisplay::Terminal;
             }
 
@@ -92,7 +97,17 @@ impl CyberLabApp {
 
                 self.current_page = CurrentDisplay::Map
             }
-            shared::Navigation::GoList => self.current_page = CurrentDisplay::List,
+            shared::Navigation::GoList => {
+                self.list_page.update(shared::Message::PageList(
+                    shared::PageListMessage::UpdateList(self.topology_manager.get_list()),
+                ));
+
+                self.list_page.update(shared::Message::PageList(
+                    shared::PageListMessage::UpdateRecent(self.topology_manager.get_recent()),
+                ));
+
+                self.current_page = CurrentDisplay::List
+            }
             shared::Navigation::None => {}
         }
     }

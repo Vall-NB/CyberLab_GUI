@@ -1,4 +1,4 @@
-use crate::shared;
+use crate::helpers::shared;
 use iced::Length;
 use iced::alignment::Horizontal;
 use iced::widget::{Button, mouse_area};

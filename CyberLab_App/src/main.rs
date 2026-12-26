@@ -15,13 +15,15 @@ use image;
 // use std::path::Path;
 
 mod app;
-mod page_home;
-mod page_list;
-mod page_load;
-mod page_map;
-mod page_terminal;
-mod shared;
-mod topology_read;
+mod pages;
+/*
+mod pages/page_list;
+mod pages/page_load;
+mod pages/page_map;
+mod pages/page_terminal;
+*/
+mod helpers;
+// mod topology_read;
 
 fn main() -> iced::Result {
     // Icon presence check

@@ -1,7 +1,7 @@
 use std::{collections::VecDeque, fs, panic};
 
-use crate::{page_terminal, shared};
-
+use crate::helpers::shared;
+use crate::pages::page_terminal;
 pub struct Topology {
     device_lists: Vec<Device>,
     recent_lists: VecDeque<u32>,

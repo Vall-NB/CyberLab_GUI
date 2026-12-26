@@ -1,4 +1,4 @@
-use crate::shared;
+use crate::helpers::shared;
 use iced::alignment::Horizontal;
 use iced::widget::mouse_area;
 use iced::widget::{Column, Image, button, column, row, rule, space, text};
@@ -16,18 +16,9 @@ impl PageMap {
     pub fn new() -> Self {
         PageMap {
             map_url: "resources/PlaceHolder_Icon.png".to_owned(),
-            // Placeholder Buttons
-            device_lists: vec![
-                (0, "Button A".to_owned()),
-                (1, "Button B".to_owned()),
-                (2, "Button C".to_owned()),
-            ],
-
-            device_recent: vec![
-                (0, "Button A".to_owned()),
-                (1, "Button B".to_owned()),
-                (2, "Button C".to_owned()),
-            ],
+            // List of devices
+            device_lists: vec![],
+            device_recent: vec![],
         }
     }
 }
@@ -92,17 +83,16 @@ impl shared::Page for PageMap {
 
         let body = column![
             row![
+                space().height(Length::FillPortion(1)),
+                // Top Left quadrent here
                 column![
+                    text("Server status will go here").align_x(Horizontal::Center),
+                    text("Server Info will go here").align_x(Horizontal::Center),
                     space().width(Length::FillPortion(1)),
-                    button("To Map")
-                        .on_press(shared::Message::PageMap(MPage::MoveMap))
-                        .height(30.),
-                    button("To List")
-                        .on_press(shared::Message::PageMap(MPage::MoveList))
-                        .height(30.),
                     space().height(Length::FillPortion(1)),
                 ],
                 rule::vertical(2),
+                // Top Right Quadrant here
                 column![
                     space().width(Length::FillPortion(2)),
                     space().height(Length::FillPortion(5)),
@@ -116,12 +106,25 @@ impl shared::Page for PageMap {
             ],
             rule::horizontal(2),
             row![
+                space().height(Length::FillPortion(3)),
+                // Bottom Left Quadrant here
                 column![
-                    space().width(Length::FillPortion(1)),
+                    button("To Map")
+                        .on_press(shared::Message::PageMap(MPage::MoveMap))
+                        .height(30.)
+                        .width(Length::Fill),
+                    button("To List")
+                        .on_press(shared::Message::PageMap(MPage::MoveList))
+                        .height(30.)
+                        .width(Length::Fill),
+                    space().height(30.),
                     recent_list,
+                    // Spacing
+                    space().width(Length::FillPortion(1)),
                     space().height(Length::FillPortion(5)),
                 ],
                 rule::vertical(2),
+                // Bottom Right Quadrant here
                 column![
                     space().width(Length::FillPortion(2)),
                     full_list,
@@ -137,7 +140,7 @@ impl shared::Page for PageMap {
                     )
                     .on_press(shared::Message::PageMap(MPage::ChangeMap)),
                     space().height(Length::FillPortion(5)),
-                ],
+                ]
             ]
         ]
         .into();

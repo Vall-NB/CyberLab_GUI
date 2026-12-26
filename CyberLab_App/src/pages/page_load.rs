@@ -1,4 +1,4 @@
-use crate::shared;
+use crate::helpers::shared;
 use iced::widget::{button, column, row, text};
 
 type Mb = shared::PageLoadMessage;

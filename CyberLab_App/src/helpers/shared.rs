@@ -44,13 +44,20 @@ pub enum PageMapMessage {
 // Messages concerning the terminal page of the application
 #[derive(Debug, Clone)]
 pub enum PageTerminalMessage {
-    ButtonPRessed,
+    TerminalToTerminal(u32),
+    TerminalToList,
+    TerminalToMap,
+    UpdateRecent(Vec<(u32, String)>),
 }
 
 // Messages concerning the list page of the application
 #[derive(Debug, Clone)]
 pub enum PageListMessage {
-    ButtonPressed,
+    ListToTerminal(u32),
+    ListToList,
+    ListToMap,
+    UpdateList(Vec<(u32, String)>),
+    UpdateRecent(Vec<(u32, String)>),
 }
 
 pub trait Page {
