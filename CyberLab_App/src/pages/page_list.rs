@@ -24,16 +24,19 @@ impl shared::Page for ListPage {
     fn update(&mut self, message: shared::Message) -> shared::Navigation {
         if let shared::Message::PageList(msg) = message {
             match msg {
+                // Navigates to specific pages
                 shared::PageListMessage::ListToMap => return shared::Navigation::GoMap,
                 shared::PageListMessage::ListToList => {}
+                shared::PageListMessage::ListToTerminal(id) => {
+                    return shared::Navigation::NavTerminals(id);
+                }
+
+                // Updated navigation data
                 shared::PageListMessage::UpdateList(list_vec) => {
                     self.device_lists = list_vec;
                 }
                 shared::PageListMessage::UpdateRecent(list_vec) => {
                     self.device_recent = list_vec;
-                }
-                shared::PageListMessage::ListToTerminal(id) => {
-                    return shared::Navigation::NavTerminals(id);
                 }
             }
         }

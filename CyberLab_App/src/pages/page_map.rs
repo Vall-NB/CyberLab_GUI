@@ -27,16 +27,20 @@ impl shared::Page for PageMap {
     fn update(&mut self, message: shared::Message) -> shared::Navigation {
         if let shared::Message::PageMap(msg) = message {
             match msg {
+                // Navigate to different pages
                 shared::PageMapMessage::MapMove(dest_id) => {
                     return shared::Navigation::NavTerminals(dest_id);
                 }
                 shared::PageMapMessage::MoveMap => {}
                 shared::PageMapMessage::MoveList => return shared::Navigation::GoList,
-                // To be completed
+
+                // Changes the display of the map, To be completed
                 shared::PageMapMessage::ChangeMap => {
                     self.map_url = "resources/PlaceHolder_Demo_Logo.webp".to_owned();
                     // return shared::Navigation::GoTo(Box::new(PageMap::new(self.id + 1)));
                 }
+
+                // Updates to navigation lists
                 shared::PageMapMessage::UpdateList(vect) => {
                     self.device_lists = vect;
                 }

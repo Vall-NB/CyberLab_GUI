@@ -54,6 +54,7 @@ impl CyberLabApp {
 
     pub fn update(&mut self, message: shared::Message) {
         let navigation;
+
         match self.current_page {
             CurrentDisplay::Home => navigation = self.home_page.update(message),
             CurrentDisplay::Load => navigation = self.load_page.update(message),
@@ -74,6 +75,7 @@ impl CyberLabApp {
                     shared::PageTerminalMessage::UpdateRecent(self.topology_manager.get_recent()),
                 ));
 
+                // Display the page
                 self.current_page = CurrentDisplay::Terminal;
             }
 
@@ -98,6 +100,7 @@ impl CyberLabApp {
                 self.current_page = CurrentDisplay::Map
             }
             shared::Navigation::GoList => {
+                // Updates the lists for display
                 self.list_page.update(shared::Message::PageList(
                     shared::PageListMessage::UpdateList(self.topology_manager.get_list()),
                 ));

@@ -1,3 +1,5 @@
+use iced::wgpu::StencilFaceState;
+
 #[derive(Debug, Clone)]
 pub enum Message {
     PageHome(PageHomeMessage),
@@ -63,4 +65,11 @@ pub enum PageListMessage {
 pub trait Page {
     fn update(&mut self, message: Message) -> Navigation;
     fn view(&self) -> iced::Element<'_, Message>;
+}
+
+pub trait RangeInterface {
+    fn load_topology(&mut self, topology_ls: String);
+    fn get_status(&self) -> bool;
+    fn get_name(&self) -> String;
+    fn get_icon(&self) -> String;
 }
