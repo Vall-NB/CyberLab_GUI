@@ -2,19 +2,22 @@ use crate::helpers::shared;
 use iced::Length;
 use iced::alignment::Horizontal;
 use iced::widget::{Button, mouse_area};
-use iced::widget::{Image, column, row, space, text};
+use iced::widget::{Column, Image, column, row, space, text};
+
 type Ma = shared::PageHomeMessage;
 
 pub struct HomePage {
     selected_mechanism: bool,
     github_path: String,
+    carousel_display: Vec<(String, String)>,
 }
 
 impl HomePage {
-    pub fn new() -> Self {
+    pub fn new(range_disp_options: Vec<(String, String)>) -> Self {
         Self {
             selected_mechanism: false,
             github_path: "resources/Github_Demo_Logo.webp".to_owned(),
+            carousel_display: range_disp_options,
         }
     }
 }
@@ -36,6 +39,28 @@ impl shared::Page for HomePage {
 
     // UI design states
     fn view(&self) -> iced::Element<'_, shared::Message> {
+        /*
+        let children: Vec<_> = self
+            .carousel_display
+            .iter()
+            .map(|x| {
+                Image::new(x.1)
+                    .content_fit(iced::ContentFit::Fill)
+                    .width(100)
+                    .height(100)
+                /*
+                mouse_area(
+                    Image::new(x.1)
+                        .content_fit(iced::ContentFit::Fill)
+                        .width(100)
+                        .height(100),
+                )
+                .on_press(shared::Message::PageHome(Ma::SelectArchetype))
+                */
+            })
+            .collect();
+        let range_opts = Column::with_children(children.into_iter());
+        */
         let mut proceed_button: Button<'_, shared::Message> =
             Button::new("Start With File").height(30);
 
@@ -45,31 +70,28 @@ impl shared::Page for HomePage {
         }
 
         column![
-            space().height(Length::FillPortion(5)),
+            space().height(Length::FillPortion(3)),
             // Logo
+            row![
+                space().width(Length::FillPortion(1)),
+                Image::new("resources/img/Icon.png"),
+                space().width(Length::FillPortion(1)),
+            ],
+            space().height(Length::FillPortion(2)),
+            /*
             text("CyberLab")
                 .width(Length::Fill)
                 .height(Length::Fixed(100.))
                 .align_x(Horizontal::Center),
+                */
             // Row of platforms CyberLab supports running the GUI on
             // One is toggled at a time, arrows to support more than 3.
             row![
                 space().width(Length::FillPortion(20)),
-                Image::new("resources/PlaceHolder_Demo_Logo.webp")
-                    .width(100)
-                    .height(100),
-                space().width(Length::FillPortion(3)),
-                mouse_area(
-                    Image::new(self.github_path.clone())
-                        .content_fit(iced::ContentFit::Fill)
-                        .width(100)
-                        .height(100)
-                )
-                .on_press(shared::Message::PageHome(Ma::SelectArchetype)),
-                space().width(Length::FillPortion(3)),
-                Image::new("resources/PlaceHolder_Demo_Logo.webp")
-                    .width(100)
-                    .height(100),
+                // range_opts,
+                Button::new("tempButton")
+                    .height(30)
+                    .on_press(shared::Message::PageHome(Ma::SelectArchetype)),
                 space().width(Length::FillPortion(20)),
             ],
             space().height(Length::FillPortion(1)),
@@ -79,7 +101,7 @@ impl shared::Page for HomePage {
                 proceed_button,
                 space().width(Length::FillPortion(1))
             ],
-            space().height(Length::FillPortion(10)),
+            space().height(Length::FillPortion(5)),
         ]
         .into()
     }

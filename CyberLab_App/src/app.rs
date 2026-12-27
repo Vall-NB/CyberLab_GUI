@@ -1,11 +1,12 @@
+use crate::helpers::github_manager;
 use crate::helpers::shared;
+use crate::helpers::topology_configure;
 use crate::helpers::topology_read::Topology;
 use crate::pages::page_home;
 use crate::pages::page_list;
 use crate::pages::page_load;
 use crate::pages::page_map;
 use crate::pages::page_terminal::TerminalPage;
-
 use iced::Task;
 
 // Application of CyberLabApp
@@ -31,21 +32,26 @@ pub struct CyberLabApp {
 
     // Topology List
     topology_manager: Topology,
+    topology_configurer: topology_configure::TopologyConfig,
     // topology_setup: bool,
 }
 
 impl CyberLabApp {
     pub fn new() -> (Self, Task<shared::Message>) {
         let mut a = Topology::new();
+        let mut b = topology_configure::TopologyConfig::new(vec![Box::new(
+            github_manager::GitHubInterface::new(),
+        )]);
         (
             Self {
-                home_page: Box::new(page_home::HomePage::new()),
+                home_page: Box::new(page_home::HomePage::new(b.get_options())),
                 load_page: Box::new(page_load::LoadPage::new()),
                 list_page: Box::new(page_list::ListPage::new()),
                 map_page: Box::new(page_map::PageMap::new()),
                 current_page: CurrentDisplay::Home,
                 terminal_page: a.claim_page(None, 0),
                 topology_manager: a,
+                topology_configurer: b,
                 // topology_setup: false,
             },
             Task::none(),

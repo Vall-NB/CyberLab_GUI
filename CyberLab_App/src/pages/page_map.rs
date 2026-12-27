@@ -68,6 +68,7 @@ impl shared::Page for PageMap {
                 )
             })
             .collect();
+        let recent_list = Column::with_children(children.into_iter());
 
         let total_lists: Vec<_> = self
             .device_lists
@@ -82,7 +83,6 @@ impl shared::Page for PageMap {
             .collect();
 
         // Adds to column
-        let recent_list = Column::with_children(children.into_iter());
         let full_list: Column<'_, shared::Message> = Column::with_children(total_lists.into_iter());
 
         let body = column![

@@ -1,5 +1,3 @@
-use iced::wgpu::StencilFaceState;
-
 #[derive(Debug, Clone)]
 pub enum Message {
     PageHome(PageHomeMessage),
@@ -50,6 +48,8 @@ pub enum PageTerminalMessage {
     TerminalToList,
     TerminalToMap,
     UpdateRecent(Vec<(u32, String)>),
+    SubmitTerminal,
+    UpdateString(String),
 }
 
 // Messages concerning the list page of the application
@@ -62,6 +62,12 @@ pub enum PageListMessage {
     UpdateRecent(Vec<(u32, String)>),
 }
 
+pub enum SelectOpt {
+    LEFT,
+    MIDDLE,
+    RIGHT,
+}
+
 pub trait Page {
     fn update(&mut self, message: Message) -> Navigation;
     fn view(&self) -> iced::Element<'_, Message>;
@@ -72,4 +78,5 @@ pub trait RangeInterface {
     fn get_status(&self) -> bool;
     fn get_name(&self) -> String;
     fn get_icon(&self) -> String;
+    fn get_icon_highlighted(&self) -> String;
 }

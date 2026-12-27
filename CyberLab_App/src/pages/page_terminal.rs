@@ -1,24 +1,37 @@
 use crate::helpers::shared;
+use crate::helpers::shared::Navigation::None;
 use iced::Element;
 use iced::Length;
 use iced::alignment::Horizontal;
+use iced::wgpu::wgc::command;
 use iced::widget::column;
 use iced::widget::mouse_area;
 use iced::widget::text;
+use iced::widget::text_input;
 use iced::widget::{Column, button, row, rule, space};
+use pseudoterminal::CommandExt;
+use pseudoterminal::sync::Terminal;
+use std::io::Error;
+use std::io::Result;
+use std::io::Write;
+use std::process::Command;
 
 pub struct TerminalPage {
     id: u64,
     times_accesed: u64,
     device_recent: Vec<(u32, String)>,
+    terminal: Result<Terminal>,
+    terminal_input: String,
 }
 
 impl TerminalPage {
     pub fn new(new_id: u64) -> Self {
         Self {
+            terminal_input: "".to_owned(),
             id: new_id,
             times_accesed: 0,
             device_recent: vec![],
+            terminal: Command::new("bash").spawn_terminal(),
         }
     }
 }
@@ -42,6 +55,28 @@ impl shared::Page for TerminalPage {
                 }
                 shared::PageTerminalMessage::UpdateRecent(list_arr) => {
                     self.device_recent = list_arr;
+                }
+                shared::PageTerminalMessage::UpdateString(str) => {
+                    self.terminal_input = str;
+                }
+                shared::PageTerminalMessage::SubmitTerminal => {
+                    let mut tempt_term = std::mem::replace(
+                        &mut self.terminal,
+                        Command::new("bash").spawn_terminal(),
+                    );
+                    tempt_term = match tempt_term {
+                        Ok(mut term) => {
+                            term.terminal_in
+                                .as_mut()
+                                .unwrap()
+                                .write_all(self.terminal_input.clone().as_bytes());
+                            Ok(term)
+                        }
+
+                        Err(e) => Err(e),
+                    };
+
+                    self.terminal = tempt_term;
                 }
             }
         }
@@ -110,7 +145,21 @@ impl shared::Page for TerminalPage {
                             .width(Length::Fill)
                             .height(Length::Fixed(100.))
                             .align_x(Horizontal::Center),
-                    ) // .on_press(shared::Message::PageTerminal(shared::PageTerminalMessage,)),
+                    ),
+                    // .on_press(shared::Message::PageTerminal(shared::PageTerminalMessage,)),
+                    space().height(Length::FillPortion(1)),
+                    row![
+                        /*
+                        text_input("terminal input", self.terminal_input)
+                            .on_input(shared::PageTerminalMessage::UpdateString)
+                            .width(Length::Fill),
+                        */
+                        button("->")
+                            .on_press(shared::Message::PageTerminal(
+                                shared::PageTerminalMessage::SubmitTerminal
+                            ))
+                            .width(200)
+                    ]
                 ]
             ]
         ]
