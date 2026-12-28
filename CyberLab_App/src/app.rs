@@ -1,4 +1,5 @@
 use crate::helpers::github_manager;
+use crate::helpers::placeholder_manager;
 use crate::helpers::shared;
 use crate::helpers::topology_configure;
 use crate::helpers::topology_read::Topology;
@@ -39,9 +40,11 @@ pub struct CyberLabApp {
 impl CyberLabApp {
     pub fn new() -> (Self, Task<shared::Message>) {
         let mut a = Topology::new();
-        let mut b = topology_configure::TopologyConfig::new(vec![Box::new(
-            github_manager::GitHubInterface::new(),
-        )]);
+        let mut b = topology_configure::TopologyConfig::new(vec![
+            Box::new(placeholder_manager::PlaceholderInterface::new()),
+            Box::new(github_manager::GitHubInterface::new()),
+            Box::new(placeholder_manager::PlaceholderInterface::new()),
+        ]);
         (
             Self {
                 home_page: Box::new(page_home::HomePage::new(b.get_options())),
@@ -62,7 +65,29 @@ impl CyberLabApp {
         let navigation;
 
         match self.current_page {
-            CurrentDisplay::Home => navigation = self.home_page.update(message),
+            CurrentDisplay::Home => {
+                if let shared::Message::PageHome(msg) = message.clone() {
+                    match msg {
+                        shared::PageHomeMessage::SelectArchetype(action_selection) => {
+                            println!("TEST");
+                            self.topology_configurer.select_option(action_selection);
+                            let new_disp = self.topology_configurer.get_options();
+                            self.home_page.update(shared::Message::PageHome(
+                                shared::PageHomeMessage::UpdateDisplay(new_disp),
+                            ));
+                        }
+                        shared::PageHomeMessage::ScrollCarousel => {
+                            self.topology_configurer.cycle_left();
+                            let new_disp = self.topology_configurer.get_options();
+                            self.home_page.update(shared::Message::PageHome(
+                                shared::PageHomeMessage::UpdateDisplay(new_disp),
+                            ));
+                        }
+                        _ => {}
+                    }
+                }
+                navigation = self.home_page.update(message)
+            }
             CurrentDisplay::Load => navigation = self.load_page.update(message),
             CurrentDisplay::Map => navigation = self.map_page.update(message),
             CurrentDisplay::Terminal => navigation = self.terminal_page.update(message),

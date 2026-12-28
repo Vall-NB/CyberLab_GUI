@@ -26,6 +26,7 @@ impl TopologyConfig {
                 (self.choose_display((self.current_select + 1) % (self.range_list.len() as u32))),
             ]
         } else {
+            println!("Test");
             vec![
                 (self.choose_display((self.current_select - 1) % (self.range_list.len() as u32))),
                 (self.choose_display(self.current_select)),
@@ -37,7 +38,7 @@ impl TopologyConfig {
     // Cycles the listed options
     pub fn cycle_left(&mut self) {
         if self.current_select == 0 {
-            self.current_select = self.range_list.len() as u32;
+            self.current_select = self.range_list.len() as u32 - 1;
         } else {
             self.current_select = self.current_select - 1;
         }
@@ -54,22 +55,42 @@ impl TopologyConfig {
     // Changes which option is highlight
     pub fn select_option(&mut self, selection: shared::SelectOpt) {
         match selection {
-            shared::SelectOpt::LEFT => self.current_highlight = self.current_select - 1,
-            shared::SelectOpt::MIDDLE => self.current_highlight = self.current_select,
-            shared::SelectOpt::RIGHT => self.current_highlight = self.current_select + 1,
+            shared::SelectOpt::LEFT => {
+                if self.current_select == 0 {
+                    self.current_highlight = self.range_list.len() as u32 - 1;
+                } else {
+                    self.current_highlight = self.current_select - 1;
+                }
+            }
+            shared::SelectOpt::MIDDLE => {
+                self.current_highlight = self.current_select;
+            }
+            shared::SelectOpt::RIGHT => {
+                if self.current_select + 1 >= self.range_list.len() as u32 {
+                    self.current_highlight = 0;
+                } else {
+                    self.current_highlight = self.current_select + 1;
+                }
+            }
         }
     }
 
     fn choose_display(&mut self, eval: u32) -> (String, String) {
-        if self.current_select == eval {
+        println!(
+            "{}, {}",
+            self.range_list[eval as usize].get_name(),
+            self.current_highlight
+        );
+
+        if self.current_highlight == eval {
             (
-                self.range_list[self.current_select as usize].get_name(),
-                self.range_list[self.current_select as usize].get_icon_highlighted(),
+                self.range_list[eval as usize].get_name(),
+                self.range_list[eval as usize].get_icon_highlighted(),
             )
         } else {
             (
-                self.range_list[self.current_select as usize].get_name(),
-                self.range_list[self.current_select as usize].get_icon(),
+                self.range_list[eval as usize].get_name(),
+                self.range_list[eval as usize].get_icon(),
             )
         }
     }

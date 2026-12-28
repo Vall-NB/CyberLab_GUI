@@ -20,7 +20,9 @@ pub enum Navigation {
 #[derive(Debug, Clone)]
 pub enum PageHomeMessage {
     ButtonPressed,
-    SelectArchetype,
+    SelectArchetype(SelectOpt),
+    UpdateDisplay(Vec<(String, String)>),
+    ScrollCarousel,
 }
 
 // Messages concerning the loading page of the application
@@ -62,6 +64,7 @@ pub enum PageListMessage {
     UpdateRecent(Vec<(u32, String)>),
 }
 
+#[derive(Debug, Clone)]
 pub enum SelectOpt {
     LEFT,
     MIDDLE,

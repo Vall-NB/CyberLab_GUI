@@ -33,7 +33,7 @@ impl shared::RangeInterface for GitHubInterface {
         return self.active_icon.clone();
     }
 
-    fn load_topology(&mut self, topology_ls: String) {
+    fn load_topology(&mut self, _topology_ls: String) {
         // Uses external resources to set up the topology
     }
 }
