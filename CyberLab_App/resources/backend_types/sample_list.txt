@@ -1,0 +1,15 @@
+Github
+resources/img/display_selected_github.png
+resources/img/display_unselected_github.png
+Proxmox
+resources/img/display_selected_proxmox.png
+resources/img/display_unselected_proxmox.png
+AWS
+resources/img/display_selected_aws.png
+resources/img/display_unselected_aws.png
+Sample
+resources/img/display_selected_aws.png
+resources/img/display_unselected_aws.png
+Sample
+resources/img/display_selected_aws.png
+resources/img/display_unselected_aws.png
